@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITY POP-UP</title>
+<meta name="description" content="CITY POP-UP — 기울기 센서 값에 따라 밝기가 변하는 조명 소개 페이지"><meta name="claude:search" content="CITY POP-UP is a product page for a tilt-sensing desk lamp built from aluminium profile, plastic hinges, an ESP32 board and three small TFT screens. A black-and-white night city graphic lights more windows as the tilt angle rises, with a simulation button and a USB connection button. Below are photo slides of the product, CMF and detail shots, real usage photos, a design token sheet and a QR code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@500;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+html{scroll-behavior:smooth}
+.mbr{display:none}
+@media (max-width:600px){.mbr{display:inline}}
+@media (max-width:959px){.hero-ctrl{position:absolute;top:16px;left:16px;right:16px;z-index:2;gap:10px!important}.hero-ctrl button{min-height:44px!important;padding:10px 16px!important;border-color:#FFFFFF!important}.hero-ctrl p{color:#BDBDBD!important}}
+body{margin:0;background:#FFFFFF;word-break:keep-all;overflow-wrap:break-word}
+a{color:#111111;text-decoration:none}a:hover{color:#4D4D4D}
+*{box-sizing:border-box}
+[data-if]{display:contents}[data-if][hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div style="width: 100%; min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Noto Sans KR', 'Space Grotesk', sans-serif; display: flex; flex-direction: column">
+
+<header style="width: 100%; border-bottom: 2px solid #111111; background: #FFFFFF">
+<nav aria-label="주요 메뉴" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 5.5vw, 80px); min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
+<a href="#top" style="font-family: 'Anton', sans-serif; font-size: 26px; color: #111111">CITY POP-UP</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 500">
+<a href="#concept" style="padding: 12px 0">Concept</a>
+<a href="#cmf" style="padding: 12px 0">CMF</a>
+<a href="#detail" style="padding: 12px 0">Detail</a>
+<a href="#usage" style="padding: 12px 0">Usage</a>
+</div>
+</nav>
+</header>
+
+<section id="top" style="width: 100%; display: flex; flex-wrap: wrap; border-bottom: 2px solid #111111; position: relative">
+<div style="flex: 1 1 480px; min-height: 640px; position: relative; overflow: hidden; background: #050505; border-right: 2px solid #111111">
+<canvas id="city" role="img" aria-label="흑백 도시 야경: 기울기 각도가 커질수록 불 켜진 창문이 늘어남" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+<div style="flex: 1 1 480px; min-height: 640px; background: #FFFFFF; color: #111111; box-sizing: border-box; padding: clamp(32px, 5vw, 72px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+<h1 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(88px, 13vw, 200px); line-height: 0.9; color: #111111">CITY<br>POP-UP</h1>
+<div class="hero-ctrl" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div data-if="connected" hidden>
+<button type="button" data-act="connect" aria-pressed="true" style="min-height: 52px; padding: 14px 24px; border: 2px solid #111111; background: #111111; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 8px; height: 8px; background: #FFFFFF; display: block"></span>Connected</button>
+</div>
+<div data-if="disconnected">
+<button type="button" data-act="connect" aria-pressed="false" style="min-height: 52px; padding: 14px 24px; border: 2px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 8px; height: 8px; border: 1.5px solid #111111; box-sizing: border-box; display: block"></span>Disconnected</button>
+</div>
+<div data-if="simOff">
+<button type="button" data-act="sim" style="min-height: 52px; padding: 14px 24px; border: 2px solid #111111; background: #111111; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">Begin Simulation</button>
+</div>
+<div data-if="simOn" hidden>
+<button type="button" data-act="sim" style="min-height: 52px; padding: 14px 24px; border: 2px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">End Simulation</button>
+</div>
+</div>
+<p aria-live="polite" id="readout" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 500; color: #4D4D4D">STANDBY · TILT —</p>
+<div data-if="hasMsg" hidden>
+<p role="status" id="msg" style="margin: 0; font-size: 13px; line-height: 1.6; color: #4D4D4D"></p>
+</div>
+</div>
+</div>
+</section>
+
+<main style="width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(48px, 7vw, 120px) clamp(20px, 5.5vw, 80px); display: flex; flex-direction: column; gap: clamp(72px, 9vw, 140px)">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="region" aria-label="메인 사진" style="width: 100%; aspect-ratio: 16 / 9; min-height: 0; border: 2px solid #111111; box-sizing: border-box; overflow: hidden; position: relative; background: #111111">
+<div style="position: absolute; inset: 0; display: flex; transform: translateX(0%); transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1)" data-track="main">
+<img src="img/main-1.jpg" alt="CITY POP-UP 조명 사진 1" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/main-2.jpg" alt="CITY POP-UP 조명 사진 2" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/main-3.jpg" alt="CITY POP-UP 조명 사진 3" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/main-4.jpg" alt="CITY POP-UP 조명 사진 4" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/main-5.jpg" alt="CITY POP-UP 조명 사진 5" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/main-1.jpg" alt="" aria-hidden="true" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+</div>
+</div>
+<div data-dots="main" style="display: flex; justify-content: flex-end; gap: 6px"></div>
+</div>
+
+<section id="concept" style="display: flex; flex-direction: column; gap: 56px">
+<h2 style="margin: 0; max-width: 1000px; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 88px); line-height: 1.02; color: #111111">KEY CONCEPT:<br>POP-UP BOOK IN DIGITAL FORMAT</h2>
+<div style="display: flex; flex-direction: column; border-top: 2px solid #111111">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 28px 0; border-bottom: 1px solid #111111">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2">KEYWORD1: Pop-up Book</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #4D4D4D">페이지를 펼치면 종이가 입체적으로 펼쳐지는 <br class="mbr">팝업북의 구조 차용</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 28px 0; border-bottom: 1px solid #111111">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2">KEYWORD2: Night View Illumination</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #4D4D4D">창 밖의 야경이 밝혀 주는 공간</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 28px 0; border-bottom: 1px solid #111111">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2">KEYWORD3: Multiplication</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #4D4D4D">불이 켜진 창문 수의 증가<br>스크린 밖에서도 나타나는 밝기 변화</p>
+</div>
+</div>
+</section>
+
+<section id="spec" aria-label="Spec" style="display: flex; flex-direction: column; border-top: 2px solid #111111; max-width: 760px">
+<p style="margin: 0; padding: 14px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.5"><strong>Mood:</strong> Industrial, City</p>
+<p style="margin: 0; padding: 14px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.5"><strong>Shape:</strong> Angular</p>
+<p style="margin: 0; padding: 14px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.5"><strong>Detail:</strong> Double Connected Articulation</p>
+<p style="margin: 0; padding: 14px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.5"><strong>CMF:</strong> Aluminum Profile 2020, Plastic, Silver and Black</p>
+</section>
+
+<section id="cmf" style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; padding-bottom: 16px; border-bottom: 2px solid #111111">CMF Shots</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="region" aria-label="CMF 사진" style="width: 100%; aspect-ratio: 16 / 9; min-height: 0; border: 2px solid #111111; box-sizing: border-box; overflow: hidden; position: relative; background: #FFFFFF">
+<div style="position: absolute; inset: 0; display: flex; transform: translateX(0%); transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1)" data-track="cmf">
+<img src="img/cmf-1.jpg" alt="CMF 사진 1" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/cmf-2.jpg" alt="CMF 사진 2" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/cmf-3.jpg" alt="CMF 사진 3" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/cmf-1.jpg" alt="" aria-hidden="true" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+</div>
+</div>
+<div data-dots="cmf" style="display: flex; justify-content: flex-end; gap: 6px"></div>
+</div>
+</section>
+
+<section id="detail" style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; padding-bottom: 16px; border-bottom: 2px solid #111111">Detail Shots</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2px; background: #111111; border: 2px solid #111111">
+<div style="background: #FFFFFF; box-sizing: border-box; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.25; color: #111111">Parts</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.85; color: #4D4D4D">알루미늄 조인트 프로파일 <br class="mbr">앵글 각도 조절 힌지<br>플라스틱 힌지<br>ESP32보드<br>2.0형 TFT LCD 디스플레이 모듈</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.25; color: #111111">Mechanism</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.85; color: #4D4D4D; width: 553px; max-width: 100%">기울기 입력값 15도가 넘으면 <br class="mbr">건물 창문 그래픽 점등 시작<br>90도까지 20단계로 나누어 불이 켜진 창문 수가 점진적으로 증가<br>하단 거울에 스크린이 반사되어 <br class="mbr">기울기가 낮을 때의 장면도 시야에 <br class="mbr">포착되게끔 함.</p>
+</div>
+</div>
+<div role="region" aria-label="디테일 사진" style="position: relative; min-height: 560px; overflow: hidden; background: #FFFFFF">
+<div style="position: absolute; inset: 0; display: flex; transform: translateX(0%); transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1)" data-track="detail">
+<img src="img/detail-1.jpg" alt="디테일 사진 1" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/detail-2.jpg" alt="디테일 사진 2" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/detail-3.jpg" alt="디테일 사진 3" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+<img src="img/detail-1.jpg" alt="" aria-hidden="true" style="flex: 0 0 100%; width: 100%; height: 100%; min-width: 0; object-fit: cover; display: block">
+</div>
+</div>
+</div>
+<div data-dots="detail" style="display: flex; justify-content: flex-end; gap: 6px"></div>
+</section>
+
+<section id="usage" style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; padding-bottom: 16px; border-bottom: 2px solid #111111">Real Usage Shots</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
+<img src="img/usage-2.jpg" alt="실제 사용 사진 1" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border: 2px solid #111111; box-sizing: border-box">
+<img src="img/usage-new.jpg" alt="실제 사용 사진 2" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border: 2px solid #111111; box-sizing: border-box">
+<img src="img/usage-3.jpg" alt="실제 사용 사진 3" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border: 2px solid #111111; box-sizing: border-box">
+</div>
+</section>
+
+<section id="tokens" aria-label="Design Tokens" style="display: flex; flex-wrap: wrap; gap: 2px; background: #111111; border: 2px solid #111111">
+<div style="flex: 3 1 640px; min-width: 0; background: #FFFFFF; box-sizing: border-box; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 48px">
+<h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; color: #111111">Design Tokens</h2>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.3; color: #111111; padding-bottom: 12px; border-bottom: 2px solid #111111">Color</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; background: #111111; border: 1px solid #111111"></div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; color: #111111">Ink</p><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">#111111<br>텍스트·선·버튼·푸터</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; background: #FFFFFF; border: 1px solid #111111"></div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; color: #111111">Paper</p><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">#FFFFFF<br>배경·반전 텍스트</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; background: #4D4D4D; border: 1px solid #111111"></div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; color: #111111">Muted</p><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">#4D4D4D<br>부연 설명·본문·상태 표시·마우스오버</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; background: #BDBDBD; border: 1px solid #111111"></div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; color: #111111">Line</p><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">#BDBDBD<br>보조선·비활성 막대·푸터 링크</p></div>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D">사진과 도시 그래픽의 색은 제외했습니다.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.3; color: #111111; padding-bottom: 12px; border-bottom: 2px solid #111111">Typography</h3>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 56px; line-height: 0.9">CITY POP-UP</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Display XL — Hero 제목</strong><br>Anton 400 · clamp(88px, 13vw, 200px) · line-height 0.9</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 44px; line-height: 1.02">KEY CONCEPT</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Display L — 콘셉트 제목</strong><br>Anton 400 · clamp(44px, 6vw, 88px) · line-height 1.02</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 40px; line-height: 1">CMF Shots</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Display M — 섹션 제목</strong><br>Anton 400 · clamp(40px, 5vw, 72px) · line-height 1</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.2">KEYWORD1: Pop-up Book</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Heading — 키워드</strong><br>Space Grotesk 700 · clamp(22px, 2.4vw, 32px) · line-height 1.2</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.25">Parts</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Heading KR — Detail 제목</strong><br>Noto Sans KR 700 · clamp(26px, 2.6vw, 36px) · line-height 1.25</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 17px; line-height: 1.5"><strong>Mood:</strong> Industrial, City</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Spec — 사양 목록</strong><br>Space Grotesk 400/700 · 17px · line-height 1.5</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.5">Begin Simulation</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">UI — 메뉴·버튼</strong><br>Space Grotesk 500/700 · 15px</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Noto Sans KR', sans-serif; font-size: 16px; line-height: 1.85">창 밖의 야경이 밝혀 주는 공간</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Body — 본문·부연 설명</strong><br>Noto Sans KR 400 · 15–16px · line-height 1.7–1.85</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid #BDBDBD"><p style="margin: 0; flex: 1 1 260px; min-width: 0; color: #111111; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 14px; line-height: 1.5">SIMULATION · TILT 42°</p><p style="margin: 0; flex: 1 1 260px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Caption — 상태 표시</strong><br>Space Grotesk 500 · 14px (안내 문구 Noto Sans KR 13px)</p></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.3; color: #111111; padding-bottom: 12px; border-bottom: 2px solid #111111">Spacing</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">2</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 2px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">분할 박스 사이 선</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">6</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 6px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">슬라이드 표시 막대 간격</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">8</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 8px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">캡션·작은 묶음</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">10</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 10px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">키워드 제목–설명</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">12</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 12px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">버튼 사이</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">14</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 14px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">Detail 제목–본문</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">16</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 16px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">버튼 그룹·사진 사이</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">24</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 24px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">섹션 제목–내용</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">28</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 28px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">키워드 행 위아래</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">40</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 40px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">히어로 내부</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">44</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 44px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">Detail 단락 사이</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 6px 0"><span style="width: 48px; flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: #111111">56</span><span aria-hidden="true" style="display: flex; flex: 0 0 64px; width: 64px"><span style="display: block; width: 56px; height: 10px; background: #111111"></span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.4; color: #4D4D4D">콘셉트 제목–키워드</span></div>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column">
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">페이지 좌우 여백</strong><br>clamp(20px, 5.5vw, 80px)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">섹션 사이</strong><br>clamp(72px, 9vw, 140px)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">본문 위아래 여백</strong><br>clamp(48px, 7vw, 120px)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">히어로 안쪽 여백</strong><br>clamp(32px, 5vw, 72px)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">Detail 안쪽 여백</strong><br>clamp(28px, 4vw, 56px)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">버튼</strong><br>높이 52px · 안쪽 14px 24px</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">테두리</strong><br>2px / 1px #111111 · 보조선 1px #BDBDBD</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">모서리</strong><br>0 (모든 사각형 직각)</p>
+<p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #BDBDBD; font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #4D4D4D"><strong style="color: #111111">자간</strong><br>기본값</p>
+</div>
+</div>
+</div>
+</div>
+<div style="flex: 1 1 280px; background: #FFFFFF; box-sizing: border-box; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
+<h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; color: #111111">Mobile</h2>
+<img src="img/qr.png" alt="모바일 접속용 QR 코드" style="width: 100%; max-width: 240px; aspect-ratio: 1 / 1; display: block; border: 16px solid #FFFFFF; outline: 2px solid #111111; box-sizing: border-box">
+
+</div>
+</section>
+
+</main>
+
+<footer style="width: 100%; background: #111111; color: #FFFFFF">
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 40px clamp(20px, 5.5vw, 80px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<p style="margin: 0; font-family: 'Anton', sans-serif; font-size: 28px; color: #FFFFFF">CITY POP-UP</p>
+<a href="#top" style="padding: 12px 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #BDBDBD">Back to top</a>
+</div>
+</footer>
+
+</div>
+<script src="js/qrcode.js"></script>
+<script>
+{
+  // QR code always points at the address this page was opened from.
+  const img = document.querySelector('img[alt="모바일 접속용 QR 코드"]');
+  try {
+    if (img && typeof qrcode === 'function' && /^https?:/.test(location.protocol)) {
+      const q = qrcode(0, 'M');
+      q.addData(location.href.split('#')[0]);
+      q.make();
+      img.src = q.createDataURL(10, 0);
+      img.style.imageRendering = 'pixelated';
+    }
+  } catch (e) {}
+}
+</script>
+<script>
+{
+const CITY = (function () {
+  var W = 720, H = 640, HZ = 246;
+
+  function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function grey(v, a) { v = Math.round(v); return a == null ? 'rgb(' + v + ',' + v + ',' + v + ')' : 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; }
+
+  function create() {
+    var r = rng(9137);
+    var boxes = [];   // drawn in order
+    var L = 8;
+    for (var li = 0; li < L; li++) {
+      var t = li / (L - 1);
+      var baseY = HZ + 10 + Math.pow(t, 1.45) * 560;
+      var sc = 0.2 + t * 1.65;
+      var x = -30 * sc - r() * 40 * sc;
+      while (x < W + 10) {
+        var w = (24 + r() * 40) * sc;
+        var h = (50 + r() * 140) * sc;
+        if (li >= 1 && li <= 5 && r() < 0.13) h *= 1.9;           // landmark tower
+        var d = w * (0.28 + r() * 0.2);
+        var by = baseY - r() * 10 * sc;
+        h = Math.min(h, by - 70);
+        var style = r() < 0.32 ? 'stripe' : 'grid';
+        var tone = r();
+        var pr = r(), pattern = pr < 0.18 ? 'full' : pr < 0.42 ? 'bands' : pr < 0.62 ? 'columns' : 'sparse';
+        var wk = { ws: 0.75 + r() * 1.5, hs: 0.8 + r() * 1.3, gs: 0.9 + r() * 1.6, side: r() < 0.5, seed: r() };
+        // tiers: main body, optional setbacks, optional spire
+        var tiers = [{ x: x, w: w, top: by - h, bottom: by, d: d }];
+        var tx = x, tw = w, ttop = by - h, td = d;
+        var nSet = r() < 0.38 ? (r() < 0.4 ? 2 : 1) : 0;
+        for (var k = 0; k < nSet; k++) {
+          var nw = tw * (0.62 + r() * 0.16), nh = h * (0.12 + r() * 0.14);
+          tx = tx + (tw - nw) * (0.25 + r() * 0.5) * 0.6; tw = nw; td = td * 0.8;
+          tiers.push({ x: tx, w: tw, top: ttop - nh, bottom: ttop, d: td });
+          ttop -= nh;
+        }
+        var spire = (nSet > 0 && r() < 0.55) || (h > 240 * sc && r() < 0.6);
+        boxes.push({ li: li, t: t, sc: sc, tiers: tiers, style: style, tone: tone, pattern: pattern, wk: wk, spire: spire ? { x: tx + tw * 0.5 + td * 0.3, top: ttop - td * 0.35, len: (18 + r() * 30) * sc } : null });
+        x += w * (0.8 + r() * 0.55);
+      }
+    }
+    // windows: each building gets its own window size, spacing and pattern
+    var wins = [];
+    boxes.forEach(function (b, bi) {
+      if (b.t < 0.14 || b.pattern === 'none') return;
+      var sc = b.sc, wk = b.wk;
+      var ww = Math.max(0.9, 1.6 * sc * wk.ws), wh = Math.max(1.1, 2.2 * sc * wk.hs);
+      var gx = ww * 0.9 * wk.gs, gy = wh * 0.9 * wk.gs;
+      if (b.style === 'stripe') { ww = Math.max(0.8, 1.1 * sc * wk.ws); wh = Math.max(3, 6 * sc * wk.hs); gx = ww * 2.2 * wk.gs; gy = Math.max(0.8, 1.6 * sc); }
+      var bandOn = 2 + Math.floor(r() * 4), bandOff = 1 + Math.floor(r() * 3);
+      var colGroup = 2 + Math.floor(r() * 3), colGap = 1 + Math.floor(r() * 2);
+      var keepP = 0.55 + r() * 0.3;
+      function keep(row, col) {
+        if (b.pattern === 'bands') return (row % (bandOn + bandOff)) < bandOn;
+        if (b.pattern === 'columns') return (col % (colGroup + colGap)) < colGroup;
+        if (b.pattern === 'sparse') return r() < keepP;
+        return true;
+      }
+      b.tiers.forEach(function (tr, ti) {
+        var m = 2.6 * sc;
+        var x0 = tr.x + m, x1 = tr.x + tr.w - m;
+        var y0 = tr.top + m * 1.4, y1 = Math.min(tr.bottom - m, H + 2);
+        var cols = Math.floor((x1 - x0 + gx) / (ww + gx));
+        if (cols < 1) return;
+        var used = cols * (ww + gx) - gx, ox = x0 + (x1 - x0 - used) / 2;
+        var row = 0;
+        for (var y = y0; y + wh <= y1; y += wh + gy, row++) {
+          if (y > H) break;
+          for (var c = 0; c < cols; c++) {
+            if (!keep(row, c)) continue;
+            var wide = c + 1 < cols && r() < 0.14;
+            var hh = wh * (r() < 0.1 ? 0.6 : 1);
+            wins.push({ b: bi, f: 0, x: ox + c * (ww + gx), y: y, w: wide ? ww * 2 + gx : ww, h: hh, a: 0.4 + Math.pow(r(), 0.6) * 0.6, rank: r() });
+            if (wide) c++;
+          }
+        }
+        if (!wk.side) return;
+        var sw = Math.max(0.7, ww * 0.6), sg = sw * 1.3;
+        var scols = Math.floor((tr.d - 2 * m * 0.6 + sg) / (sw + sg));
+        row = 0;
+        for (var sy = y0; sy + wh <= y1; sy += wh + gy, row++) {
+          if (sy > H) break;
+          for (var s2 = 0; s2 < scols; s2++) {
+            if (!keep(row, s2)) continue;
+            var dx = m * 0.6 + s2 * (sw + sg);
+            wins.push({ b: bi, f: 1, x: tr.x + tr.w + dx, y: sy - dx * 0.42, w: sw, h: wh, a: 0.22 + r() * 0.3, rank: r() });
+          }
+        }
+      });
+    });
+    // distant haze lights (far layers / horizon band)
+    var haze = [];
+    for (var i = 0; i < 1400; i++) {
+      var hy = HZ + 4 + Math.pow(r(), 1.6) * 120;
+      haze.push({ x: r() * W, y: hy, s: 0.5 + r() * 0.8, a: 0.25 + r() * 0.65, rank: r() });
+    }
+    var stars = [];
+    for (var j = 0; j < 110; j++) stars.push({ x: r() * W, y: Math.pow(r(), 1.3) * (HZ - 20), s: r() < 0.15 ? 1.4 : 0.7, a: 0.25 + r() * 0.7 });
+    var rain = [];
+    for (var q = 0; q < 260; q++) rain.push({ x: r() * W * 1.2, y: r() * H, l: 8 + r() * 26 });
+    return { boxes: boxes, wins: wins, haze: haze, stars: stars, rain: rain, W: W, H: H, HZ: HZ };
+  }
+
+  function faceColors(b) {
+    // far = lighter (haze), near = near black
+    var base = lerp(46, 12, Math.pow(b.t, 0.7)) + (b.tone - 0.5) * 8;
+    return { front: grey(base), side: grey(base * 0.6), roof: grey(base * 1.45 + 6), edge: grey(255, lerp(0.10, 0.32, b.t)), unlit: grey(base + lerp(6, 16, b.t)) };
+  }
+
+  function drawBox(ctx, tr, col, b) {
+    var k = 0.42, x = tr.x, w = tr.w, d = tr.d, top = tr.top, bot = Math.min(tr.bottom, H + 40);
+    // side
+    ctx.fillStyle = col.side;
+    ctx.beginPath(); ctx.moveTo(x + w, top); ctx.lineTo(x + w + d, top - d * k); ctx.lineTo(x + w + d, bot - d * k); ctx.lineTo(x + w, bot); ctx.closePath(); ctx.fill();
+    // front
+    ctx.fillStyle = col.front; ctx.fillRect(x, top, w, bot - top);
+    // roof
+    ctx.fillStyle = col.roof;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + w, top); ctx.lineTo(x + w + d, top - d * k); ctx.lineTo(x + d, top - d * k); ctx.closePath(); ctx.fill();
+    // stripe texture on front
+    if (b.style === 'stripe' && b.t > 0.2) {
+      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      for (var sx = x + 1; sx < x + w - 1; sx += 2.4 * b.sc) ctx.fillRect(sx, top, 0.5, bot - top);
+    }
+    // edges
+    ctx.strokeStyle = col.edge; ctx.lineWidth = Math.max(0.5, 0.7 * b.sc);
+    ctx.beginPath();
+    ctx.moveTo(x, bot); ctx.lineTo(x, top); ctx.lineTo(x + w, top); ctx.lineTo(x + w, bot);
+    ctx.moveTo(x + w, top); ctx.lineTo(x + w + d, top - d * k); ctx.lineTo(x + w + d, bot - d * k);
+    ctx.moveTo(x, top); ctx.lineTo(x + d, top - d * k); ctx.lineTo(x + w + d, top - d * k);
+    ctx.stroke();
+  }
+
+  // Base: sky, stars, buildings, unlit windows, textures. ctx already scaled to logical units.
+  function drawBase(ctx, city) {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#040404'); g.addColorStop(0.4, '#0b0b0b'); g.addColorStop(1, '#060606');
+    ctx.fillStyle = g; ctx.fillRect(-400, -400, W + 800, H + 800);
+    city.stars.forEach(function (s) { ctx.fillStyle = 'rgba(255,255,255,' + s.a + ')'; ctx.fillRect(s.x, s.y, s.s, s.s); });
+    // rain / pencil scratches in the sky
+    ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 0.5; ctx.beginPath();
+    city.rain.forEach(function (q) { if (q.y < HZ + 60) { ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.l * 0.35, q.y + q.l); } });
+    ctx.stroke();
+    // dim haze dots (unlit city far away)
+    city.haze.forEach(function (p) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(p.x, p.y, p.s, p.s); });
+    city.boxes.forEach(function (b) {
+      var col = faceColors(b);
+      b.tiers.forEach(function (tr) { drawBox(ctx, tr, col, b); });
+      if (b.spire) {
+        ctx.strokeStyle = grey(255, lerp(0.25, 0.6, b.t)); ctx.lineWidth = Math.max(0.6, 0.9 * b.sc);
+        ctx.beginPath(); ctx.moveTo(b.spire.x, b.spire.top); ctx.lineTo(b.spire.x, b.spire.top - b.spire.len); ctx.stroke();
+      }
+      b.col = col;
+    });
+    var gr = rng(4471);
+    for (var n = 0; n < 9000; n++) { var v = gr() < 0.5 ? 255 : 0; ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (0.025 + gr() * 0.04).toFixed(3) + ')'; ctx.fillRect(gr() * W, gr() * H, 0.8, 0.8); }
+  }
+  function drawVignette(ctx) {
+    var v = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.35, W / 2, H * 0.55, H * 0.95);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+
+  // Occlusion: keep only windows whose centre is on their own building.
+  function cullWindows(city, makeCanvas) {
+    var S = 2, cv = makeCanvas(W * S, H * S), c = cv.getContext('2d');
+    c.setTransform(S, 0, 0, S, 0, 0);
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    city.boxes.forEach(function (b, bi) {
+      var id = bi + 1; c.fillStyle = 'rgb(' + (id & 255) + ',' + ((id >> 8) & 255) + ',1)';
+      b.tiers.forEach(function (tr) {
+        var k = 0.42, x = tr.x, w = tr.w, d = tr.d, top = tr.top, bot = Math.min(tr.bottom, H + 40);
+        c.beginPath(); c.moveTo(x, bot); c.lineTo(x, top); c.lineTo(x + d, top - d * k); c.lineTo(x + w + d, top - d * k); c.lineTo(x + w + d, bot - d * k); c.lineTo(x + w, bot); c.closePath(); c.fill();
+      });
+    });
+    var data = c.getImageData(0, 0, W * S, H * S).data;
+    var keep = [];
+    city.wins.forEach(function (wn) {
+      var cx = Math.floor((wn.x + wn.w / 2) * S), cy = Math.floor((wn.y + wn.h / 2) * S);
+      if (cx < 0 || cy < 0 || cx >= W * S || cy >= H * S) return;
+      var o = (cy * W * S + cx) * 4, id = data[o] + (data[o + 1] << 8);
+      if (id === wn.b + 1) keep.push(wn);
+    });
+    city.wins = keep;
+    // distant lights only where the sky or a far building is behind them
+    city.haze = city.haze.filter(function (p) {
+      var cx = Math.floor(p.x * S), cy = Math.floor(p.y * S);
+      if (cx < 0 || cy < 0 || cx >= W * S || cy >= H * S) return false;
+      var o = (cy * W * S + cx) * 4, id = data[o] + (data[o + 1] << 8);
+      return id === 0 || city.boxes[id - 1].t < 0.14;
+    });
+    // sort by rank once so drawing lights is a prefix
+    city.wins.sort(function (a, b) { return a.rank - b.rank; });
+    city.haze.sort(function (a, b) { return a.rank - b.rank; });
+  }
+
+  function drawUnlit(ctx, city) {
+    city.wins.forEach(function (wn) {
+      var b = city.boxes[wn.b];
+      ctx.fillStyle = wn.f ? 'rgba(255,255,255,0.035)' : b.col.unlit;
+      ctx.fillRect(wn.x, wn.y, wn.w, wn.h);
+    });
+  }
+
+  // Lights for a fraction 0..1.
+  function drawLights(ctx, city, frac) {
+    var n = Math.round(city.wins.length * frac);
+    for (var i = 0; i < n; i++) {
+      var wn = city.wins[i];
+      var edge = Math.min(1, (n - i) / 60);
+      ctx.fillStyle = 'rgba(255,255,255,' + (wn.a * edge).toFixed(3) + ')';
+      ctx.fillRect(wn.x, wn.y, wn.w, wn.h);
+    }
+    var hn = Math.round(city.haze.length * Math.min(1, 0.12 + frac * 0.95));
+    for (var j = 0; j < hn; j++) {
+      var p = city.haze[j];
+      ctx.fillStyle = 'rgba(255,255,255,' + (p.a * 0.85).toFixed(3) + ')';
+      ctx.fillRect(p.x, p.y, p.s, p.s);
+    }
+  }
+
+  return { drawVignette: drawVignette, create: create, drawBase: drawBase, drawUnlit: drawUnlit, cullWindows: cullWindows, drawLights: drawLights, W: W, H: H, HZ: HZ };
+})();
+const cv = document.getElementById('city');
+const st = { sim: false, simAngle: 0, connected: false, liveAngle: null, msg: '' };
+let base, lights, city, disp = 0, target = 0, raf = 0, timer = 0, port = null, reader = null, piped = null;
+const S = 2;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function prepare() {
+  if (base) return;
+  city = CITY.create();
+  base = mk(CITY.W * S, CITY.H * S);
+  const bc = base.getContext('2d'); bc.setTransform(S, 0, 0, S, 0, 0);
+  CITY.drawBase(bc, city); CITY.cullWindows(city, mk); CITY.drawUnlit(bc, city);
+  lights = mk(CITY.W * S, CITY.H * S);
+}
+function paint() {
+  prepare();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.max(1, Math.round(cv.clientWidth * dpr)), ch = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const ctx = cv.getContext('2d');
+  const k = Math.max(cw / CITY.W, ch / CITY.H), dw = CITY.W * k, dh = CITY.H * k, ox = (cw - dw) / 2, oy = ch - dh;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(base, ox, oy, dw, dh);
+  const lc = lights.getContext('2d');
+  lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, lights.width, lights.height);
+  lc.setTransform(S, 0, 0, S, 0, 0); CITY.drawLights(lc, city, disp);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (typeof ctx.filter === 'string') {
+    ctx.filter = 'blur(' + (3 * k).toFixed(1) + 'px)'; ctx.globalAlpha = 0.5; ctx.drawImage(lights, ox, oy, dw, dh);
+    ctx.filter = 'blur(' + (9 * k).toFixed(1) + 'px)'; ctx.globalAlpha = 0.28; ctx.drawImage(lights, ox, oy, dw, dh);
+    ctx.filter = 'none';
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(lights, ox, oy, dw, dh);
+  ctx.setTransform(k, 0, 0, k, ox, oy);
+  CITY.drawVignette(ctx);
+  ctx.restore();
+}
+function animate() {
+  if (raf) return;
+  const tick = () => {
+    const diff = target - disp;
+    if (Math.abs(diff) < 0.002) { disp = target; raf = 0; paint(); return; }
+    disp += diff * 0.14; paint(); raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+// Same rule as the lamp: lights start at 15 degrees, 20 steps up to 90 degrees.
+const stepFor = a => (a == null || a < 15) ? 0 : Math.min(20, Math.floor((a - 15) / 3.75) + 1);
+const angle = () => (st.connected && st.liveAngle != null) ? Math.min(90, st.liveAngle) : (st.sim ? st.simAngle : null);
+function render() {
+  const show = { connected: st.connected, disconnected: !st.connected, simOn: st.sim, simOff: !st.sim, hasMsg: !!st.msg };
+  document.querySelectorAll('[data-if]').forEach(el => { el.hidden = !show[el.dataset.if]; });
+  const a = angle(), src = st.connected ? 'LIVE' : (st.sim ? 'SIMULATION' : 'STANDBY');
+  document.getElementById('readout').textContent = a == null ? src + ' · TILT —' : src + ' · TILT ' + Math.round(a) + '°';
+  document.getElementById('msg').textContent = st.msg;
+  const t = stepFor(a) / 20;
+  if (t !== target) { target = t; animate(); }
+}
+function toggleSim() {
+  if (st.sim) { clearInterval(timer); st.sim = false; st.simAngle = 0; render(); return; }
+  const start = Date.now();
+  timer = setInterval(() => { st.simAngle = 45 - 45 * Math.cos((Date.now() - start) / 12000 * Math.PI * 2); render(); }, 120);
+  st.sim = true; st.simAngle = 0; render();
+}
+// Real lamp: ESP32 over USB (Web Serial). Each line from the board is read as a tilt angle in degrees.
+async function toggleConnect() {
+  if (st.connected) { await disconnect(); return; }
+  if (!navigator.serial) { st.msg = '이 화면에서는 조명에 연결할 수 없습니다. 실제 연결은 컴퓨터의 Chrome 또는 Edge에서, 직접 호스팅한 https 주소로 열었을 때 동작합니다.'; render(); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    port.addEventListener('disconnect', () => disconnect());
+    st.connected = true; st.msg = ''; render(); readLoop();
+  } catch (e) { st.msg = '조명에 연결하지 못했습니다. USB 연결을 확인하고 다시 눌러 주세요.'; render(); }
+}
+async function readLoop() {
+  const dec = new TextDecoderStream();
+  piped = port.readable.pipeTo(dec.writable).catch(() => {});
+  reader = dec.readable.getReader();
+  let buf = '';
+  try {
+    while (true) {
+      const r = await reader.read(); if (r.done) break;
+      buf += r.value; let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const m = buf.slice(0, i).match(/-?\d+(\.\d+)?/); buf = buf.slice(i + 1);
+        if (m) { st.liveAngle = Math.abs(parseFloat(m[0])); render(); }
+      }
+    }
+  } catch (e) {}
+  if (st.connected) disconnect();
+}
+async function disconnect() {
+  const p = port, r = reader; port = null; reader = null;
+  try { if (r) await r.cancel(); } catch (e) {}
+  try { if (piped) await piped; } catch (e) {}
+  try { if (p) await p.close(); } catch (e) {}
+  st.connected = false; st.liveAngle = null; render();
+}
+// Photo carousels: slide left every 4 s; a copy of the first photo closes the loop.
+const counts = { main: 5, cmf: 3, detail: 3 }, idx = { main: 0, cmf: 0, detail: 0 }, snaps = {};
+const ease = 'transform 0.8s cubic-bezier(0.65, 0, 0.35, 1)';
+let slideTimer = 0;
+function dots(key) {
+  const box = document.querySelector('[data-dots="' + key + '"]'), cur = idx[key] % counts[key];
+  box.innerHTML = '';
+  for (let j = 0; j < counts[key]; j++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', '사진 ' + (j + 1)); if (j === cur) b.setAttribute('aria-current', 'true');
+    b.style.cssText = 'width:' + (j === cur ? 32 : 16) + 'px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center';
+    const s = document.createElement('span'); s.style.cssText = 'display:block;width:100%;height:4px;background:' + (j === cur ? '#111111' : '#BDBDBD');
+    b.appendChild(s); b.addEventListener('click', () => { go(key, j); startSlides(); }); box.appendChild(b);
+  }
+}
+function go(key, n) {
+  const tr = document.querySelector('[data-track="' + key + '"]');
+  clearTimeout(snaps[key]);
+  idx[key] = n; tr.style.transition = ease; tr.style.transform = 'translateX(' + (-n * 100) + '%)'; dots(key);
+  if (n >= counts[key]) snaps[key] = setTimeout(() => { idx[key] = 0; tr.style.transition = 'none'; tr.style.transform = 'translateX(0%)'; dots(key); }, 850);
+}
+function startSlides() {
+  clearInterval(slideTimer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  slideTimer = setInterval(() => Object.keys(counts).forEach(k => go(k, idx[k] + 1)), 4000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'sim') toggleSim(); else toggleConnect();
+});
+Object.keys(counts).forEach(dots);
+startSlides();
+const ro = new ResizeObserver(() => paint()); ro.observe(cv);
+render(); paint();
+}
+</script>
+</body>
+</html>
